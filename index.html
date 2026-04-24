@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Almutahida - Employee of the Month | Complete Working System</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0a2f44 0%, #1b4f72 100%);
+            padding: 24px 20px;
+            min-height: 100vh;
+        }
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(98deg, #0B3B3F 0%, #1C5D5E 100%);
+            padding: 18px 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            border-bottom: 4px solid #E6B422;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .logo-placeholder {
+            background: white;
+            border-radius: 18px;
+            padding: 8px 14px;
+        }
+        .logo-placeholder img {
+            height: 52px;
+            width: auto;
+        }
+        .company-info h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: white;
+        }
+        .company-info p {
+            color: #E0F2F1;
+            font-size: 0.85rem;
+        }
+        .content {
+            padding: 28px 32px;
+            background: #FEFCF5;
+        }
+        .login-card {
+            background: white;
+            border-radius: 28px;
+            padding: 30px;
+            max-width: 500px;
+            margin: 20px auto;
+            border-top: 6px solid #E6B422;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+        input, select, textarea, button {
+            border-radius: 16px;
+            padding: 12px 16px;
+            border: 1px solid #D1D5DB;
+            font-size: 0.95rem;
+            width: 100%;
+        }
+        button {
+            background: #1C5D5E;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        button:hover { background: #0B3B3F; transform: translateY(-1px); }
+        .btn-success { background: #278467; }
+        .btn-danger { background: #C44536; }
+        .btn-warning { background: #E6B422; color: #2C3E2F; }
+        .btn-sm { padding: 6px 14px; width: auto; margin: 4px; }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            margin-bottom: 1.8rem;
+            border: 1px solid #EDE9E0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        .data-table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            margin-top: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th {
+            background: #1C5D5E;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #F0EBE2;
+        }
+        .winner-name-green {
+            color: #278467;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 28px;
+            margin-bottom: 32px;
+        }
+        .role-badge {
+            background: #E6B422;
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-weight: 700;
+        }
+        .footer {
+            background: #0B3B3F;
+            color: #C9E4DE;
+            text-align: center;
+            padding: 16px;
+            font-size: 12px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(3px);
+        }
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            max-width: 700px;
+            width: 90%;
+            padding: 28px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .close {
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .close:hover { color: #C44536; }
+        .nomination-card {
+            border-left: 4px solid #E6B422;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #FEFAF3;
+            border-radius: 16px;
+        }
+        .status-pending { color: #E6B422; font-weight: bold; }
+        .status-approved { color: #278467; font-weight: bold; }
+        .status-rejected { color: #C44536; font-weight: bold; }
+        .reply-dialog-textarea {
+            width: 100%;
+            min-height: 160px;
+            padding: 16px;
+            font-size: 1rem;
+            border: 2px solid #E2E8F0;
+            border-radius: 20px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        .info-note {
+            background: #FFF3E0;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .pagination button {
+            width: auto;
+            padding: 8px 14px;
+            background: #F0EDE4;
+            color: #1C5D5E;
+            border: 1px solid #D1D5DB;
+            font-size: 14px;
+        }
+        .pagination button.active {
+            background: #1C5D5E;
+            color: white;
+        }
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .page-info {
+            background: #E6B42220;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        .table-header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .search-box {
+            width: 300px;
+        }
+        .search-box input {
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+        .winner-card {
+            background: linear-gradient(135deg, #FFF8E7 0%, #FFF3E0 100%);
+            border-left: 4px solid #E6B422;
+        }
+        .report-filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            align-items: flex-end;
+        }
+        .report-filters div {
+            flex: 1;
+            min-width: 150px;
+        }
+        @media print {
+            .no-print, .pagination, .table-header-controls, button:not(.keep-in-print) {
+                display: none !important;
+            }
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .app-container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .header, .footer {
+                display: none;
+            }
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 30px;
+                padding-bottom: 20px;
+                border-bottom: 2px solid #1C5D5E;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="logo-area">
+            <div class="logo-placeholder">
+                <img src="logo.jpg" alt="Almutahida Logo" id="companyLogo" style="height:52px;" onerror="this.style.display='none'; this.parentElement.innerHTML='🏭'">
+            </div>
+            <div class="company-info">
+                <h1>🏆 Almutahida Packaging Co.</h1>
+                <p>Employee of the Month · Recognition System</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div id="loginBox" class="login-box">
+            <div class="login-card">
+                <h2 style="color:#1C5D5E;">🔐 Secure Access</h2>
+                <input type="text" id="username" placeholder="Username">
+                <input type="password" id="password" placeholder="Password">
+                <button onclick="login()">Login →</button>
+                <p id="loginError" style="color:#C44536; margin-top:12px;"></p>
+                <div style="background:#F4F1E8; border-radius:20px; padding:16px; margin-top:24px;">
+                    <strong>🔑 Credentials</strong><br>
+                    Admin: Administrator / Almutahida@2025<br>
+                    HOD Production: hod_prod / hod123<br>
+                    HOD Sales: hod_sales / hod123<br>
+                    HR: hr / hr123 | Management: mgt / mgt123
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboard" class="dashboard" style="display:none;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+                <span id="userRoleDisplay" style="background:#F0EDE4; padding:6px 18px; border-radius:40px;"></span>
+                <button onclick="logout()" style="background:#C44536; width:auto;">🚪 Logout</button>
+            </div>
+            <div id="winnersDashboard"></div>
+            <div id="notificationsArea"></div>
+            <div id="reportSection"></div>
+            <hr style="margin: 20px 0;">
+            <div id="dashboardContent"></div>
+        </div>
+    </div>
+    <div class="footer">Designed By - Almutahida IT</div>
+</div>
+
+<!-- Modals -->
+<div id="importExcelModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeImportModal()">&times;</span>
+        <h3>📊 Import Employees from Excel</h3>
+        <div class="info-note">💡 Any Employee ID and Any Department name accepted!</div>
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv">
+        <button onclick="previewExcelImport()" class="btn-warning" style="margin-top:10px;">🔍 Preview</button>
+        <div id="excelPreviewArea" style="margin-top:15px;"></div>
+        <div style="margin-top:15px; display:flex; gap:12px; justify-content:flex-end;">
+            <button id="confirmImportBtn" class="btn-success" style="display:none;" onclick="confirmExcelImport()">✅ Confirm Import</button>
+            <button onclick="closeImportModal()" class="btn-danger">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div id="enhancedReplyModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeReplyModal()">&times;</span>
+        <h3>💬 Write Your Reply</h3>
+        <div id="replyContextInfo" style="background:#F1F5F9; padding:12px; border-radius:16px; margin-bottom:20px;"></div>
+        <textarea id="replyMessageText" class="reply-dialog-textarea" placeholder="Write your reply..."></textarea>
+        <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:24px;">
+            <button onclick="closeReplyModal()" style="background:#9CA3AF;">Cancel</button>
+            <button class="btn-success" onclick="submitEnhancedReply()">Send Reply</button>
+        </div>
+    </div>
+</div>
+
+<div id="addEmployeeModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEmployeeModal()">&times;</span>
+        <h3>➕ Add Employee</h3>
+        <label style="font-weight:500;">Employee ID (any format):</label>
+        <input type="text" id="newEmpId" placeholder="e.g., 000001, EMP001, E-1001">
+        <label style="font-weight:500; margin-top:10px;">Full Name:</label>
+        <input type="text" id="newEmpName" placeholder="Full Name">
+        <label style="font-weight:500; margin-top:10px;">Date of Joining:</label>
+        <input type="date" id="newEmpDoj">
+        <label style="font-weight:500; margin-top:10px;">Department (any name):</label>
+        <input type="text" id="newEmpDept" placeholder="e.g., Production-R, Sales, Warehouse">
+        <button onclick="addNewEmployee()" class="btn-success" style="margin-top:20px;">➕ Add Employee</button>
+    </div>
+</div>
+
+<div id="editEmployeeModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEditEmployeeModal()">&times;</span>
+        <h3>✏️ Edit Employee</h3>
+        <input type="hidden" id="editEmployeeId">
+        <input type="text" id="editEmpName" placeholder="Name">
+        <input type="date" id="editEmpDoj">
+        <input type="text" id="editEmpDept" placeholder="Department">
+        <div style="display:flex; gap:12px; margin-top:20px;">
+            <button onclick="updateEmployee()" class="btn-success">Update</button>
+            <button onclick="deleteEmployee()" class="btn-danger">Delete</button>
+        </div>
+    </div>
+</div>
+
+<div id="changePasswordModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closePasswordModal()">&times;</span>
+        <h3>🔐 Change User Password</h3>
+        <select id="userToChange"></select>
+        <input type="password" id="newPassword" placeholder="New Password">
+        <input type="password" id="confirmPassword" placeholder="Confirm Password">
+        <button onclick="changeUserPassword()" style="margin-top:16px;">Update Password</button>
+    </div>
+</div>
+
+
+
+<div id="assignHODModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeAssignHODModal()">&times;</span>
+        <h3>👔 Assign HOD Role</h3>
+        <label>Select Employee:</label>
+        <select id="hodEmployeeSelect"></select>
+        <label>Select HOD Role:</label>
+        <select id="hodRoleSelect">
+            <option value="hod_prod">HOD Production</option>
+            <option value="hod_sales">HOD Sales</option>
+            <option value="hod_hr">HOD Human Resources</option>
+            <option value="hod_finance">HOD Finance</option>
+            <option value="hod_it">HOD Information Technology</option>
+            <option value="hod_warehouse">HOD Warehouse & Logistics</option>
+            <option value="hod_quality">HOD Quality</option>
+            <option value="hod_maintenance">HOD Maintenance</option>
+            <option value="hod_purchase">HOD Purchasing</option>
+            <option value="hod_security">HOD Security</option>
+            <option value="hod_admin">HOD Administration</option>
+            <option value="hod_planning">HOD Planning</option>
+            <option value="hod_technical">HOD Technical Support</option>
+            <option value="hod_electrical">HOD Electrical Power</option>
+            <option value="hod_marketing">HOD Marketing</option>
+            <option value="hod_public">HOD Public Relations</option>
+            <option value="hod_internal">HOD Internal Audit</option>
+            <option value="hod_construction">HOD Construction</option>
+            <option value="hod_hse">HOD HSE</option>
+        </select>
+        <label>Password:</label>
+        <input type="text" id="hodPassword" placeholder="Password" value="hod123">
+        <button onclick="assignHOD()" class="btn-success" style="margin-top:16px;">Assign HOD</button>
+    </div>
+</div>
+
+<script>
+    // ========== DATA STORAGE ==========
+    let employeesDB = [];
+    let submissions = [];
+    let winners = [];
+    let allTimeWinners = [];
+    let notifications = [];
+    let currentUser = null;
+    let pendingExcelData = [];
+    
+    let currentPage = 1;
+    let itemsPerPage = 50;
+    let searchTerm = '';
+    let reportYear = 'all';
+    let reportMonth = 'all';
+
+    let userAccounts = {
+        'Administrator': { password: 'Almutahida@2025', role: 'admin', name: 'System Administrator' },
+        'hod_prod': { password: 'hod123', role: 'hod', name: 'HOD Production' },
+        'hod_sales': { password: 'hod123', role: 'hod', name: 'HOD Sales' },
+        'hod_hr': { password: 'hod123', role: 'hod', name: 'HOD Human Resources' },
+        'hod_finance': { password: 'hod123', role: 'hod', name: 'HOD Finance' },
+        'hod_it': { password: 'hod123', role: 'hod', name: 'HOD Information Technology' },
+        'hod_warehouse': { password: 'hod123', role: 'hod', name: 'HOD Warehouse & Logistics' },
+        'hod_quality': { password: 'hod123', role: 'hod', name: 'HOD Quality' },
+        'hod_maintenance': { password: 'hod123', role: 'hod', name: 'HOD Maintenance' },
+        'hod_purchase': { password: 'hod123', role: 'hod', name: 'HOD Purchasing' },
+        'hod_security': { password: 'hod123', role: 'hod', name: 'HOD Security' },
+        'hod_admin': { password: 'hod123', role: 'hod', name: 'HOD Administration' },
+        'hod_planning': { password: 'hod123', role: 'hod', name: 'HOD Planning' },
+        'hod_technical': { password: 'hod123', role: 'hod', name: 'HOD Technical Support' },
+        'hod_electrical': { password: 'hod123', role: 'hod', name: 'HOD Electrical Power' },
+        'hod_marketing': { password: 'hod123', role: 'hod', name: 'HOD Marketing' },
+        'hod_public': { password: 'hod123', role: 'hod', name: 'HOD Public Relations' },
+        'hod_internal': { password: 'hod123', role: 'hod', name: 'HOD Internal Audit' },
+        'hod_construction': { password: 'hod123', role: 'hod', name: 'HOD Construction' },
+        'hod_hse': { password: 'hod123', role: 'hod', name: 'HOD HSE' },
+        'hr': { password: 'hr123', role: 'hr', name: 'HR Department' },
+        'mgt': { password: 'mgt123', role: 'management', name: 'Management Team' }
+    };
+
+    let pendingReply = { nominationId: null, replyType: null };
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    function saveEmployees() { localStorage.setItem("almutahida_employees_final3", JSON.stringify(employeesDB)); }
+    function saveSubmissions() { localStorage.setItem("eom_submissions_final3", JSON.stringify(submissions)); }
+    function saveWinners() { localStorage.setItem("eom_winners_final3", JSON.stringify(winners)); }
+    function saveAllTimeWinners() { localStorage.setItem("eom_alltime_final3", JSON.stringify(allTimeWinners)); }
+    function saveNotifications() { localStorage.setItem("eom_notifications_final3", JSON.stringify(notifications)); }
+    function saveUsers() { localStorage.setItem("almutahida_users_final3", JSON.stringify(userAccounts)); }
+
+    function loadData() {
+        let storedEmps = localStorage.getItem("almutahida_employees_final3");
+        employeesDB = storedEmps ? JSON.parse(storedEmps) : [];
+        let storedSub = localStorage.getItem("eom_submissions_final3");
+        submissions = storedSub ? JSON.parse(storedSub) : [];
+        let storedWin = localStorage.getItem("eom_winners_final3");
+        winners = storedWin ? JSON.parse(storedWin) : [];
+        let storedAllTime = localStorage.getItem("eom_alltime_final3");
+        allTimeWinners = storedAllTime ? JSON.parse(storedAllTime) : [...winners];
+        let storedNotif = localStorage.getItem("eom_notifications_final3");
+        notifications = storedNotif ? JSON.parse(storedNotif) : [];
+        let storedUsers = localStorage.getItem("almutahida_users_final3");
+        if(storedUsers) Object.assign(userAccounts, JSON.parse(storedUsers));
+        autoArchiveWinners();
+    }
+
+    function autoArchiveWinners() {
+        let now = new Date();
+        let currentMonth = now.getMonth();
+        let currentYear = now.getFullYear();
+        let newWinners = [];
+        for (let winner of winners) {
+            if (winner.year < currentYear || (winner.year === currentYear && winner.month < currentMonth)) {
+                if (!allTimeWinners.some(w => w.id === winner.id)) {
+                    allTimeWinners.push({ ...winner, archivedDate: new Date().toISOString() });
+                }
+            } else {
+                newWinners.push(winner);
+            }
+        }
+        winners = newWinners;
+        saveWinners();
+        saveAllTimeWinners();
+    }
+
+    function addNotification(to, title, message) {
+        notifications.push({ id: Date.now(), to, title, message, read: false, timestamp: new Date().toLocaleString() });
+        saveNotifications();
+        renderNotifications();
+    }
+
+    function renderNotifications() {
+        let container = document.getElementById('notificationsArea');
+        if(!container || !currentUser) return;
+        let userNotifs = notifications.filter(n => n.to === currentUser.role || n.to === currentUser.username);
+        if(userNotifs.length === 0) { container.innerHTML = ''; return; }
+        let html = `<div class="card"><h3>🔔 Notifications</h3>`;
+        userNotifs.slice().reverse().slice(0,5).forEach(n => {
+            html += `<div style="background:#FFF8E7; padding:12px; border-radius:16px; margin-bottom:8px;"><strong>${n.title}</strong><br><small>${n.message}</small><br><span style="font-size:10px;">${n.timestamp}</span></div>`;
+        });
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    function renderWinnersDashboard() {
+        let now = new Date();
+        let currMonth = now.getMonth(), currYear = now.getFullYear();
+        let currentWins = winners.filter(w => w.month === currMonth && w.year === currYear);
+        let lastMonth = new Date(); lastMonth.setMonth(lastMonth.getMonth() - 1);
+        let lastMonthWins = allTimeWinners.filter(w => w.month === lastMonth.getMonth() && w.year === lastMonth.getFullYear());
+        if (lastMonthWins.length === 0) {
+            lastMonthWins = winners.filter(w => w.month === lastMonth.getMonth() && w.year === lastMonth.getFullYear());
+        }
+        
+        let html = `<h2>🏆 Employee of the Month</h2><div class="dashboard-grid">
+            <div class="card winner-card"><h3>✨ Current Month (${monthNames[currMonth]} ${currYear}) Winners</h3>`;
+        if(currentWins.length) {
+            currentWins.forEach(w => {
+                html += `<div style="padding:10px; border-bottom:1px solid #F0EBE2;"><strong class="winner-name-green">🏅 ${w.employeeName}</strong><br><small>${w.department}</small><br><span style="font-size:11px;">Selected by: ${w.selectedBy || 'HR/Management'}</span></div>`;
+            });
+        } else {
+            html += `<p>No winners selected yet for this month.</p>`;
+        }
+        html += `</div><div class="card"><h3>📅 Last Month (${monthNames[lastMonth.getMonth()]} ${lastMonth.getFullYear()}) Winners</h3>`;
+        if(lastMonthWins.length) {
+            lastMonthWins.forEach(w => {
+                html += `<div><strong>${w.employeeName}</strong> (${w.department})</div>`;
+            });
+        } else {
+            html += `<p>No winners from last month.</p>`;
+        }
+        html += `</div></div>`;
+        document.getElementById("winnersDashboard").innerHTML = html;
+    }
+
+    function renderHistoricalReports() {
+        if (currentUser.role !== 'hr' && currentUser.role !== 'management' && currentUser.role !== 'admin') return;
+        
+        let filteredWinners = [...allTimeWinners, ...winners];
+        if (reportYear !== 'all') filteredWinners = filteredWinners.filter(w => w.year === parseInt(reportYear));
+        if (reportMonth !== 'all') filteredWinners = filteredWinners.filter(w => w.month === parseInt(reportMonth));
+        filteredWinners.sort((a, b) => {
+            if (a.year !== b.year) return b.year - a.year;
+            return b.month - a.month;
+        });
+        
+        let availableYears = ['all'];
+        [...allTimeWinners, ...winners].forEach(w => {
+            if (!availableYears.includes(w.year.toString())) availableYears.push(w.year.toString());
+        });
+        availableYears.sort((a,b) => b - a);
+        
+        let html = `<div class="card"><h3>📊 Historical Winners Report</h3>
+        <div class="report-filters">
+            <div><label>Year:</label><select id="reportYearSelect" onchange="changeReportYear()">
+                ${availableYears.map(y => `<option value="${y}" ${reportYear == y ? 'selected' : ''}>${y === 'all' ? 'All Years' : y}</option>`).join('')}
+            </select></div>
+            <div><label>Month:</label><select id="reportMonthSelect" onchange="changeReportMonth()">
+                <option value="all" ${reportMonth === 'all' ? 'selected' : ''}>All Months</option>
+                ${monthNames.map((m, idx) => `<option value="${idx}" ${reportMonth == idx ? 'selected' : ''}>${m}</option>`).join('')}
+            </select></div>
+            <div><button onclick="printReport()" class="btn-success" style="width:auto;">🖨️ Print Report</button></div>
+        </div>
+        <div id="reportTableData" style="margin-top: 20px;">`;
+        
+        if(filteredWinners.length === 0) {
+            html += `<p>No winners found for the selected period.</p>`;
+        } else {
+            html += `<div class="data-table-wrapper">
+                <table style="width:100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #1C5D5E; color: white;">
+                            <th style="padding: 12px; text-align: left;">Employee Name</th>
+                            <th style="padding: 12px; text-align: left;">Employee ID</th>
+                            <th style="padding: 12px; text-align: left;">Department</th>
+                            <th style="padding: 12px; text-align: left;">Month</th>
+                            <th style="padding: 12px; text-align: left;">Year</th>
+                            <th style="padding: 12px; text-align: left;">Selected By</th>
+                          </tr>
+                    </thead>
+                    <tbody>`;
+            filteredWinners.forEach(w => {
+                html += `<tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 10px;"><strong>${escapeHtml(w.employeeName)}</strong></td>
+                    <td style="padding: 10px;">${escapeHtml(w.employeeId)}</td>
+                    <td style="padding: 10px;">${escapeHtml(w.department)}</td>
+                    <td style="padding: 10px;">${monthNames[w.month]}</td>
+                    <td style="padding: 10px;">${w.year}</td>
+                    <td style="padding: 10px;">${w.selectedBy || 'HR/Management'}</td>
+                </tr>`;
+            });
+            html += `</tbody>
+                </table>
+            </div>`;
+        }
+        html += `</div></div>`;
+        document.getElementById("reportSection").innerHTML = html;
+    }
+
+    window.printReport = function() {
+        const tableData = document.getElementById('reportTableData');
+        if (!tableData) return;
+        
+        const periodText = `${reportYear === 'all' ? 'All Years' : reportYear} ${reportMonth === 'all' ? '- All Months' : `- ${monthNames[parseInt(reportMonth)]}`}`;
+        
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write('<html><head><title>Almutahida - Employee of the Month Report</title>');
+        printWindow.document.write('<style>');
+        printWindow.document.write(`
+            body {
+                font-family: 'Segoe UI', Arial, sans-serif;
+                padding: 40px;
+                margin: 0;
+            }
+            .print-container {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+            .print-header {
+                text-align: center;
+                margin-bottom: 30px;
+                padding-bottom: 20px;
+                border-bottom: 2px solid #1C5D5E;
+            }
+            .logo {
+                height: 80px;
+                margin-bottom: 10px;
+            }
+            h1 {
+                color: #1C5D5E;
+                margin: 10px 0;
+            }
+            h2 {
+                color: #E6B422;
+                margin: 10px 0;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 20px 0;
+            }
+            th {
+                background: #1C5D5E;
+                color: white;
+                padding: 12px;
+                text-align: left;
+            }
+            td {
+                padding: 10px;
+                border-bottom: 1px solid #ddd;
+            }
+            .footer {
+                text-align: center;
+                margin-top: 30px;
+                padding-top: 20px;
+                border-top: 1px solid #ddd;
+                font-size: 12px;
+                color: #666;
+            }
+            @media print {
+                body {
+                    padding: 20px;
+                }
+            }
+        `);
+        printWindow.document.write('</style></head><body>');
+        printWindow.document.write('<div class="print-container">');
+        
+        printWindow.document.write(`
+            <div class="print-header">
+                <img src="logo.jpg" alt="Almutahida Logo" class="logo" onerror="this.style.display='none'">
+                <h1>Almutahida Packaging Co.</h1>
+                <h2>Employee of the Month - Historical Report</h2>
+                <p>Generated on: ${new Date().toLocaleString()}</p>
+                <p><strong>Period:</strong> ${periodText}</p>
+            </div>
+        `);
+        
+        printWindow.document.write(tableData.innerHTML);
+        
+        printWindow.document.write(`
+            <div class="footer">
+                <p>This is a system-generated report from Almutahida Employee of the Month Recognition System</p>
+            </div>
+        `);
+        
+        printWindow.document.write('</div>');
+        printWindow.document.write('</body></html>');
+        printWindow.document.close();
+        printWindow.print();
+        setTimeout(() => {
+            printWindow.close();
+        }, 1000);
+    };
+
+    window.changeReportYear = function() {
+        reportYear = document.getElementById('reportYearSelect').value;
+        renderHistoricalReports();
+    };
+    
+    window.changeReportMonth = function() {
+        reportMonth = document.getElementById('reportMonthSelect').value;
+        renderHistoricalReports();
+    };
+    
+    window.previewExcelImport = function() {
+        let file = document.getElementById('excelFileInput').files[0];
+        if(!file) return alert("Please select an Excel file");
+        
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            let data = new Uint8Array(e.target.result);
+            let workbook = XLSX.read(data, { type: 'array' });
+            let firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            let rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+            
+            if(!rows || rows.length < 2) {
+                document.getElementById('excelPreviewArea').innerHTML = '<p style="color:red;">❌ File is empty</p>';
+                return;
+            }
+            
+            let validEmployees = [];
+            let errors = [];
+            
+            for(let i = 1; i < rows.length; i++) {
+                let row = rows[i];
+                if(!row || row.length < 4) {
+                    if(row && row.join('').trim()) errors.push(`Row ${i+1}: Missing columns`);
+                    continue;
+                }
+                
+                let empId = row[0] ? String(row[0]).trim() : '';
+                let name = row[1] ? String(row[1]).trim() : '';
+                let dojRaw = row[2];
+                let dept = row[3] ? String(row[3]).trim() : '';
+                
+                if(!empId) { errors.push(`Row ${i+1}: Missing Employee ID`); continue; }
+                if(!name) { errors.push(`Row ${i+1}: Missing Name`); continue; }
+                if(!dept) { errors.push(`Row ${i+1}: Missing Department`); continue; }
+                
+                let doj = '';
+                if(dojRaw) {
+                    if(typeof dojRaw === 'number') {
+                        let dateNum = new Date(Math.round((dojRaw - 25569) * 86400 * 1000));
+                        doj = dateNum.toISOString().split('T')[0];
+                    } else {
+                        let dateStr = String(dojRaw);
+                        if(dateStr.match(/^\d{4}-\d{2}-\d{2}/)) doj = dateStr;
+                        else {
+                            let parts = dateStr.split(/[-/]/);
+                            if(parts.length === 3) doj = `${parts[2]}-${parts[1]}-${parts[0]}`;
+                            else doj = '';
+                        }
+                    }
+                }
+                
+                validEmployees.push({ id: empId, name: name, joiningDate: doj, department: dept });
+            }
+            
+            pendingExcelData = validEmployees;
+            
+            let previewHtml = `<div style="background:#E8F5E9; padding:12px; border-radius:12px; margin-bottom:10px;">
+                ✅ <strong>Valid rows:</strong> ${validEmployees.length} | ❌ <strong>Errors:</strong> ${errors.length}
+            </div>`;
+            
+            if(validEmployees.length > 0) {
+                previewHtml += `<div class="data-table-wrapper"><table style="width:100%; font-size:12px; border:1px solid #ddd;">
+                    <thead><tr style="background:#1C5D5E; color:white;"><th style="padding:8px;">ID</th><th style="padding:8px;">Name</th><th style="padding:8px;">DOJ</th><th style="padding:8px;">Department</th></tr></thead>
+                    <tbody>`;
+                validEmployees.slice(0, 20).forEach(emp => {
+                    previewHtml += `<tr><td style="padding:6px; border-bottom:1px solid #ddd;">${escapeHtml(emp.id)}</td><td style="padding:6px;">${escapeHtml(emp.name)}</td><td style="padding:6px;">${emp.joiningDate || 'N/A'}</td><td style="padding:6px;">${escapeHtml(emp.department)}</td></tr>`;
+                });
+                if(validEmployees.length > 20) previewHtml += `<tr><td colspan="4">... and ${validEmployees.length - 20} more</td></tr>`;
+                previewHtml += `</tbody>}</div>`;
+                document.getElementById('confirmImportBtn').style.display = 'inline-block';
+            } else {
+                previewHtml += `<div style="color:#C44536;">No valid employees found to import.</div>`;
+                document.getElementById('confirmImportBtn').style.display = 'none';
+            }
+            
+            if(errors.length > 0) {
+                previewHtml += `<div style="margin-top:12px; background:#FFEBEE; padding:10px; border-radius:8px;"><strong>⚠️ Errors:</strong><ul>`;
+                errors.slice(0, 10).forEach(e => previewHtml += `<li>${e}</li>`);
+                if(errors.length > 10) previewHtml += `<li>... and ${errors.length - 10} more</li>`;
+                previewHtml += `</ul></div>`;
+            }
+            
+            document.getElementById('excelPreviewArea').innerHTML = previewHtml;
+        };
+        reader.readAsArrayBuffer(file);
+    };
+    
+    window.confirmExcelImport = function() {
+        if(!pendingExcelData.length) return alert("No data to import");
+        let count = 0;
+        for(let emp of pendingExcelData) {
+            if(!employeesDB.some(e => e.id === emp.id)) {
+                employeesDB.push({ ...emp });
+                count++;
+            }
+        }
+        if(count > 0) {
+            saveEmployees();
+            alert(`✅ Successfully imported ${count} employees!`);
+            currentPage = 1;
+            searchTerm = '';
+            if(currentUser.role === 'admin') renderAdminView();
+            else if(currentUser.role === 'hr') renderHRView();
+            else if(currentUser.role === 'management') renderManagementView();
+            renderWinnersDashboard();
+        } else {
+            alert("No new employees added (all Employee IDs already exist)");
+        }
+        closeImportModal();
+        pendingExcelData = [];
+    };
+    
+    window.openImportModal = function() {
+        document.getElementById('importExcelModal').style.display = 'flex';
+        document.getElementById('confirmImportBtn').style.display = 'none';
+        document.getElementById('excelPreviewArea').innerHTML = '';
+        document.getElementById('excelFileInput').value = '';
+    };
+    window.closeImportModal = function() { document.getElementById('importExcelModal').style.display = 'none'; };
+
+    window.openAssignHODModal = function() {
+        let select = document.getElementById('hodEmployeeSelect');
+        select.innerHTML = '<option value="">-- Select Employee --</option>' + employeesDB.map(emp => `<option value="${emp.id}">${emp.id} - ${emp.name} (${emp.department})</option>`).join('');
+        document.getElementById('assignHODModal').style.display = 'flex';
+    };
+    
+    window.assignHOD = function() {
+        let employeeId = document.getElementById('hodEmployeeSelect').value;
+        let hodRole = document.getElementById('hodRoleSelect').value;
+        let password = document.getElementById('hodPassword').value;
+        let employee = employeesDB.find(e => e.id === employeeId);
+        if(!employee) return alert("Please select an employee");
+        
+        let hodName = `${employee.name} (${hodRole.replace('hod_', '').replace('_', ' ').toUpperCase()})`;
+        userAccounts[hodRole] = { password: password, role: 'hod', name: hodName };
+        saveUsers();
+        alert(`✅ ${employee.name} has been assigned as ${hodRole.replace('hod_', '').replace('_', ' ').toUpperCase()} with password: ${password}`);
+        closeAssignHODModal();
+        renderAdminView();
+    };
+    
+    window.closeAssignHODModal = function() { document.getElementById('assignHODModal').style.display = 'none'; };
+
+    function getFilteredEmployees() {
+        if (!searchTerm.trim()) return [...employeesDB];
+        return employeesDB.filter(emp => emp.id.toLowerCase().includes(searchTerm.toLowerCase()) || emp.name.toLowerCase().includes(searchTerm.toLowerCase()) || emp.department.toLowerCase().includes(searchTerm.toLowerCase()));
+    }
+
+    function getPaginatedEmployees() {
+        const filtered = getFilteredEmployees();
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        return {
+            employees: filtered.slice(startIndex, startIndex + itemsPerPage),
+            totalPages: Math.ceil(filtered.length / itemsPerPage),
+            totalEmployees: filtered.length,
+            startIndex: startIndex + 1,
+            endIndex: Math.min(startIndex + itemsPerPage, filtered.length)
+        };
+    }
+
+    function renderPagination(totalPages) {
+        if (totalPages <= 1) return '';
+        let html = `<div class="pagination">
+            <button onclick="changePage(1)" ${currentPage === 1 ? 'disabled' : ''}>« First</button>
+            <button onclick="changePage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹ Previous</button>`;
+        for(let i=Math.max(1,currentPage-2); i<=Math.min(totalPages,currentPage+2); i++) {
+            html += `<button onclick="changePage(${i})" class="${currentPage===i?'active':''}">${i}</button>`;
+        }
+        html += `<button onclick="changePage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>Next ›</button>
+            <button onclick="changePage(${totalPages})" ${currentPage===totalPages?'disabled':''}>Last »</button>
+        </div>`;
+        return html;
+    }
+
+    window.changePage = function(page) { 
+        currentPage = page; 
+        if(currentUser.role === 'admin') renderAdminView(); 
+        else if(currentUser.role === 'hr') renderHRView(); 
+        else if(currentUser.role === 'management') renderManagementView(); 
+    };
+    
+    window.searchEmployees = function() { 
+        searchTerm = document.getElementById('employeeSearch')?.value || ''; 
+        currentPage = 1; 
+        if(currentUser.role === 'admin') renderAdminView(); 
+        else if(currentUser.role === 'hr') renderHRView(); 
+        else if(currentUser.role === 'management') renderManagementView(); 
+    };
+    
+    window.changeItemsPerPage = function() { 
+        itemsPerPage = parseInt(document.getElementById('itemsPerPageSelect').value); 
+        currentPage = 1; 
+        if(currentUser.role === 'admin') renderAdminView(); 
+        else if(currentUser.role === 'hr') renderHRView(); 
+        else if(currentUser.role === 'management') renderManagementView(); 
+    };
+
+    function renderAdminView() {
+        let {employees, totalPages, totalEmployees, startIndex, endIndex} = getPaginatedEmployees();
+        let html = `<div class="dashboard-grid">
+            <div class="card"><h3>🔐 User Management</h3><button onclick="openPasswordModal()">Change Password</button><button onclick="openAssignHODModal()" style="margin-top:10px;">👔 Assign HOD</button></div>
+            <div class="card"><h3>👥 Employees</h3><button onclick="openEmployeeModal()">➕ Add</button><button onclick="openImportModal()">📊 Import Excel</button><div class="info-note">Any ID & Dept accepted</div></div>
+            <div class="card"><h3>📊 Stats</h3><p>Total Employees: ${employeesDB.length}<br>All Time Winners: ${allTimeWinners.length + winners.length}</p></div>
+        </div>`;
+        
+        html += `<div class="card"><h3>📋 Employee List</h3>`;
+        html += `<div class="table-header-controls">
+            <div class="search-box"><input type="text" id="employeeSearch" placeholder="Search by ID, Name or Department..." onkeyup="searchEmployees()" value="${escapeHtml(searchTerm)}"></div>
+            <div><select id="itemsPerPageSelect" onchange="changeItemsPerPage()">
+                <option value="25" ${itemsPerPage === 25 ? 'selected' : ''}>25</option>
+                <option value="50" ${itemsPerPage === 50 ? 'selected' : ''}>50</option>
+                <option value="100" ${itemsPerPage === 100 ? 'selected' : ''}>100</option>
+            </select><span class="page-info">${startIndex}-${endIndex} of ${totalEmployees}</span></div>
+        </div>`;
+        
+        if(employees.length === 0) {
+            html += `<p>No employees found. Click "Add" or "Import Excel" to add employees.</p>`;
+        } else {
+            html += `<div class="data-table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Employee ID</th><th>Full Name</th><th>Date of Joining</th><th>Department</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>`;
+            employees.forEach(e => {
+                html += `<tr>
+                    <td>${escapeHtml(e.id)}</td>
+                    <td>${escapeHtml(e.name)}</td>
+                    <td>${e.joiningDate || '-'}</td>
+                    <td>${escapeHtml(e.department)}</td>
+                    <td><button class="btn-sm btn-warning" onclick="openEditModal('${e.id}')">Edit</button> <button class="btn-sm btn-danger" onclick="deleteEmp('${e.id}')">Delete</button></td>
+                </tr>`;
+            });
+            html += `</tbody>
+                </table>
+            </div>`;
+            html += renderPagination(totalPages);
+        }
+        html += `</div>`;
+        document.getElementById("dashboardContent").innerHTML = html;
+        renderHistoricalReports();
+    }
+
+    window.openEditModal = function(id) { 
+        let e = employeesDB.find(em => em.id === id); 
+        if(e){ 
+            document.getElementById('editEmployeeId').value = e.id; 
+            document.getElementById('editEmpName').value = e.name; 
+            document.getElementById('editEmpDoj').value = e.joiningDate || ''; 
+            document.getElementById('editEmpDept').value = e.department; 
+            document.getElementById('editEmployeeModal').style.display = 'flex'; 
+        } 
+    };
+    
+    window.updateEmployee = function() { 
+        let id = document.getElementById('editEmployeeId').value; 
+        let idx = employeesDB.findIndex(e => e.id === id); 
+        if(idx !== -1){ 
+            employeesDB[idx].name = document.getElementById('editEmpName').value; 
+            employeesDB[idx].joiningDate = document.getElementById('editEmpDoj').value; 
+            employeesDB[idx].department = document.getElementById('editEmpDept').value; 
+            saveEmployees(); 
+            renderAdminView(); 
+            closeEditEmployeeModal(); 
+            alert("Employee updated successfully!"); 
+        } 
+    };
+    
+    window.deleteEmp = function(id) { 
+        if(confirm("Are you sure you want to delete this employee?")){ 
+            employeesDB = employeesDB.filter(e => e.id !== id); 
+            saveEmployees(); 
+            const filtered = getFilteredEmployees();
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+            if (totalPages === 0) currentPage = 1;
+            renderAdminView(); 
+            renderWinnersDashboard(); 
+            alert("Employee deleted successfully!"); 
+        } 
+    };
+    
+    window.deleteEmployee = function() { 
+        deleteEmp(document.getElementById('editEmployeeId').value); 
+        closeEditEmployeeModal(); 
+    };
+    
+    window.addNewEmployee = function() { 
+        let id = document.getElementById('newEmpId').value.trim(); 
+        let name = document.getElementById('newEmpName').value.trim(); 
+        let dept = document.getElementById('newEmpDept').value.trim(); 
+        let doj = document.getElementById('newEmpDoj').value;
+        
+        if(!id) return alert("Please enter Employee ID"); 
+        if(!name) return alert("Please enter Employee Name");
+        if(!dept) return alert("Please enter Department");
+        
+        if(employeesDB.some(e => e.id === id)) return alert("Employee ID already exists!"); 
+        
+        employeesDB.push({
+            id: id, 
+            name: name, 
+            joiningDate: doj, 
+            department: dept
+        }); 
+        
+        saveEmployees(); 
+        closeEmployeeModal(); 
+        
+        document.getElementById('newEmpId').value = '';
+        document.getElementById('newEmpName').value = '';
+        document.getElementById('newEmpDept').value = '';
+        document.getElementById('newEmpDoj').value = '';
+        
+        renderAdminView(); 
+        alert(`✅ Employee "${name}" added successfully!`); 
+    };
+    
+    window.closeEmployeeModal = function() { document.getElementById('addEmployeeModal').style.display = 'none'; };
+    window.closeEditEmployeeModal = function() { document.getElementById('editEmployeeModal').style.display = 'none'; };
+    window.openPasswordModal = function() { 
+    // Dynamically populate the dropdown with all HOD accounts plus HR and Management
+    let select = document.getElementById('userToChange');
+    select.innerHTML = '';
+    
+    // Add all HOD accounts (any user with 'hod' in the key and role 'hod')
+    Object.keys(userAccounts).forEach(username => {
+        if (userAccounts[username].role === 'hod') {
+            let option = document.createElement('option');
+            option.value = username;
+            // Format the display name nicely
+            let displayName = userAccounts[username].name || username.replace('hod_', 'HOD ').replace('_', ' ').toUpperCase();
+            option.textContent = displayName + ' (' + username + ')';
+            select.appendChild(option);
+        }
+    });
+    
+    // Add HR and Management
+    if (userAccounts['hr']) {
+        let option = document.createElement('option');
+        option.value = 'hr';
+        option.textContent = 'HR Department (hr)';
+        select.appendChild(option);
+    }
+    if (userAccounts['mgt']) {
+        let option = document.createElement('option');
+        option.value = 'mgt';
+        option.textContent = 'Management Team (mgt)';
+        select.appendChild(option);
+    }
+    
+    document.getElementById('changePasswordModal').style.display = 'flex'; 
+    document.getElementById('newPassword').value = '';
+    document.getElementById('confirmPassword').value = '';
+};
+
+
+
+    window.changeUserPassword = function() { 
+        let u = document.getElementById('userToChange').value; 
+        let p1 = document.getElementById('newPassword').value; 
+        let p2 = document.getElementById('confirmPassword').value; 
+        if(p1 !== p2) return alert("Passwords don't match"); 
+        if(userAccounts[u]){ 
+            userAccounts[u].password = p1; 
+            saveUsers(); 
+            alert("Password changed successfully!"); 
+            closePasswordModal(); 
+        } 
+    };
+
+    let selectedEmployeeForHod = null;
+    
+    function renderHODView() {
+        let now = new Date();
+        let month = now.getMonth(), year = now.getFullYear();
+        let mySubs = submissions.filter(s => s.hodUsername === currentUser.username && s.month === month && s.year === year);
+        let remaining = 2 - mySubs.length;
+        
+        let html = `<div class="card"><h3>📝 Nominate Employee of the Month</h3>
+        <div class="info-note" style="margin-bottom:15px; background:#1C5D5E20;"><strong>📅 Current Nomination Period:</strong> ${monthNames[month]} ${year}</div>
+        <p>You can nominate up to 2 employees. Remaining: ${remaining}</p>`;
+        
+        if(remaining > 0){
+            html += `<div><label>🔍 Search Employee:</label><input type="text" id="searchHod" placeholder="Type ID or Name"><div id="searchResultsHod" style="margin-top:10px;"></div>
+            <div id="selectedEmpInfo" style="display:none; background:#F0EDE4; padding:12px; border-radius:16px; margin:12px 0;"></div>
+            <textarea id="nominationPara" rows="4" placeholder="Why does this employee deserve the award?"></textarea>
+            <button class="btn-success" onclick="submitNominationHod()">Submit Nomination for ${monthNames[month]} ${year}</button></div>`;
+        } else html += `<p>✅ You've submitted both nominations for this month.</p>`;
+        
+        html += `<hr><h4>Your Nominations (${monthNames[month]} ${year})</h4>`;
+        if(mySubs.length === 0) html += `<p>No nominations yet.</p>`;
+        mySubs.forEach(sub => {
+            html += `<div class="nomination-card"><strong>${sub.employeeName}</strong> (${sub.employeeId})<br>Reason: ${sub.paragraph.substring(0,100)}<br>Status: <span class="status-${sub.status}">${sub.status}</span>`;
+            if(sub.hrReply) html += `<div><strong>HR Reply:</strong> ${sub.hrReply}</div>`;
+            if(sub.managementReply) html += `<div><strong>Management Reply:</strong> ${sub.managementReply}</div>`;
+            if(sub.status === 'pending') html += `<button class="btn-sm btn-danger" onclick="deleteNomination('${sub.id}')" style="margin-top:8px;">Delete</button>`;
+            html += `</div>`;
+        });
+        document.getElementById("dashboardContent").innerHTML = html;
+        attachHodSearch();
+    }
+
+    function attachHodSearch() {
+        let input = document.getElementById('searchHod');
+        if(!input) return;
+        input.oninput = function(){
+            let term = this.value.toLowerCase();
+            if(term.length < 2) { document.getElementById('searchResultsHod').innerHTML = ''; return; }
+            let filtered = employeesDB.filter(emp => emp.id.toLowerCase().includes(term) || emp.name.toLowerCase().includes(term));
+            document.getElementById('searchResultsHod').innerHTML = `<div style="background:white; border:1px solid #E6B422; border-radius:12px; max-height:200px; overflow-y:auto;">
+                ${filtered.slice(0,8).map(emp => `<div style="padding:10px; cursor:pointer; border-bottom:1px solid #eee;" onclick="selectEmployeeForHod('${emp.id}','${escapeHtml(emp.name)}','${escapeHtml(emp.department)}')">${emp.id} - ${emp.name} (${emp.department})</div>`).join('')}
+            </div>`;
+        };
+    }
+    
+    window.selectEmployeeForHod = function(id, name, dept) { 
+        selectedEmployeeForHod = {id, name, dept}; 
+        document.getElementById('selectedEmpInfo').style.display = 'block'; 
+        document.getElementById('selectedEmpInfo').innerHTML = `<strong>Selected:</strong> ${id} - ${name} (${dept}) <button class="btn-sm" onclick="clearSelected()">Change</button>`; 
+        document.getElementById('searchResultsHod').innerHTML = ''; 
+        document.getElementById('searchHod').value = `${id} - ${name}`; 
+    };
+    
+    window.clearSelected = function() { 
+        selectedEmployeeForHod = null; 
+        document.getElementById('selectedEmpInfo').style.display = 'none'; 
+        document.getElementById('searchHod').value = ''; 
+    };
+    
+    window.submitNominationHod = function() {
+        if(!selectedEmployeeForHod) return alert("Please select an employee first");
+        let para = document.getElementById('nominationPara').value.trim();
+        if(!para) return alert("Please write a nomination paragraph");
+        let now = new Date();
+        let month = now.getMonth(), year = now.getFullYear();
+        let mySubs = submissions.filter(s => s.hodUsername === currentUser.username && s.month === month && s.year === year);
+        if(mySubs.length >= 2) return alert("You already submitted 2 nominations this month");
+        submissions.push({ 
+            id: Date.now().toString() + Math.random(), 
+            hodUsername: currentUser.username, 
+            hodName: currentUser.name, 
+            employeeId: selectedEmployeeForHod.id, 
+            employeeName: selectedEmployeeForHod.name, 
+            department: selectedEmployeeForHod.dept, 
+            paragraph: para, 
+            month, year, 
+            status: 'pending', 
+            hrReply: null, 
+            managementReply: null 
+        });
+        saveSubmissions();
+        addNotification('hr', 'New Nomination', `${currentUser.name} nominated ${selectedEmployeeForHod.name} for ${monthNames[month]} ${year}`);
+        addNotification('mgt', 'New Nomination', `${currentUser.name} nominated ${selectedEmployeeForHod.name} for ${monthNames[month]} ${year}`);
+        alert(`Nomination submitted for ${monthNames[month]} ${year}!`);
+        clearSelected();
+        document.getElementById('nominationPara').value = '';
+        renderHODView();
+    };
+    
+    window.deleteNomination = function(id) { 
+        if(confirm("Delete this nomination?")){ 
+            submissions = submissions.filter(s => s.id !== id); 
+            saveSubmissions(); 
+            renderHODView(); 
+        } 
+    };
+
+    function renderHRView() {
+        let now = new Date();
+        let month = now.getMonth(), year = now.getFullYear();
+        let currentSubs = submissions.filter(s => s.month === month && s.year === year);
+        let html = `<div class="card"><h3>💼 HR Dashboard - ${monthNames[month]} ${year}</h3>`;
+        if(currentSubs.length === 0) html += `<p>No nominations this month.</p>`;
+        else {
+            html += `<div class="data-table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>HOD</th><th>Employee</th><th>Department</th><th>Reason</th><th>Status</th><th>HR Reply</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>`;
+            currentSubs.forEach(sub => {
+                html += `<tr>
+                    <td>${sub.hodName}</td>
+                    <td><strong>${sub.employeeName}</strong><br><small>${sub.employeeId}</small></td>
+                    <td>${sub.department}</td>
+                    <td>${sub.paragraph.substring(0,60)}...</td>
+                    <td class="status-${sub.status}">${sub.status}</td>
+                    <td>${sub.hrReply || '-'}</td>
+                    <td>
+                        <button class="btn-sm btn-warning" onclick="openRichReplyModal('${sub.id}','hr')">Reply</button>
+                        <button class="btn-sm btn-success" onclick="acceptNomination('${sub.id}','hr')">Accept</button>
+                        <button class="btn-sm btn-danger" onclick="rejectNomination('${sub.id}','hr')">Reject</button>
+                        <button class="btn-sm" onclick="selectWinnerFromSub('${sub.id}')">🏆 Winner</button>
+                    </td>
+                </tr>`;
+            });
+            html += `</tbody>
+                </table>
+            </div>`;
+        }
+        html += `</div>`;
+        
+        let {employees, totalPages, totalEmployees, startIndex, endIndex} = getPaginatedEmployees();
+        html += `<div class="card"><h3>📋 Employee Directory</h3>`;
+        html += `<div class="table-header-controls">
+            <div class="search-box"><input type="text" id="employeeSearch" placeholder="Search by ID, Name or Department..." onkeyup="searchEmployees()" value="${escapeHtml(searchTerm)}"></div>
+            <div><select id="itemsPerPageSelect" onchange="changeItemsPerPage()">
+                <option value="25" ${itemsPerPage === 25 ? 'selected' : ''}>25</option>
+                <option value="50" ${itemsPerPage === 50 ? 'selected' : ''}>50</option>
+                <option value="100" ${itemsPerPage === 100 ? 'selected' : ''}>100</option>
+            </select><span class="page-info">${startIndex}-${endIndex} of ${totalEmployees}</span></div>
+        </div>`;
+        
+        if(employees.length === 0) {
+            html += `<p>No employees found.</p>`;
+        } else {
+            html += `<div class="data-table-wrapper">
+                <table>
+                    <thead><tr><th>Employee ID</th><th>Full Name</th><th>Date of Joining</th><th>Department</th></tr></thead>
+                    <tbody>`;
+            employees.forEach(e => {
+                html += `<tr>
+                    <td>${escapeHtml(e.id)}</td>
+                    <td>${escapeHtml(e.name)}</td>
+                    <td>${e.joiningDate || '-'}</td>
+                    <td>${escapeHtml(e.department)}</td>
+                </tr>`;
+            });
+            html += `</tbody>
+                </table>
+            </div>`;
+            html += renderPagination(totalPages);
+        }
+        html += `</div>`;
+        
+        document.getElementById("dashboardContent").innerHTML = html;
+        renderHistoricalReports();
+    }
+
+    function renderManagementView() {
+        let now = new Date();
+        let month = now.getMonth(), year = now.getFullYear();
+        let currentSubs = submissions.filter(s => s.month === month && s.year === year);
+        let html = `<div class="card"><h3>👔 Management Dashboard - ${monthNames[month]} ${year}</h3>`;
+        if(currentSubs.length === 0) html += `<p>No nominations.</p>`;
+        else {
+            html += `<div class="data-table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>HOD</th><th>Employee</th><th>Department</th><th>Reason</th><th>Status</th><th>Mgt Reply</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>`;
+            currentSubs.forEach(sub => {
+                html += `<tr>
+                    <td>${sub.hodName}</td>
+                    <td><strong>${sub.employeeName}</strong><br><small>${sub.employeeId}</small></td>
+                    <td>${sub.department}</td>
+                    <td>${sub.paragraph.substring(0,60)}...</td>
+                    <td class="status-${sub.status}">${sub.status}</td>
+                    <td>${sub.managementReply || '-'}</td>
+                    <td>
+                        <button class="btn-sm btn-warning" onclick="openRichReplyModal('${sub.id}','mgt')">Reply</button>
+                        <button class="btn-sm btn-success" onclick="acceptNomination('${sub.id}','mgt')">Approve</button>
+                        <button class="btn-sm btn-danger" onclick="rejectNomination('${sub.id}','mgt')">Reject</button>
+                        <button class="btn-sm" onclick="selectWinnerFromSub('${sub.id}')">🏆 Winner</button>
+                    </td>
+                </tr>`;
+            });
+            html += `</tbody>
+                </table>
+            </div>`;
+        }
+        html += `</div>`;
+        
+        let {employees, totalPages, totalEmployees, startIndex, endIndex} = getPaginatedEmployees();
+        html += `<div class="card"><h3>📋 Employee Directory</h3>`;
+        html += `<div class="table-header-controls">
+            <div class="search-box"><input type="text" id="employeeSearch" placeholder="Search by ID, Name or Department..." onkeyup="searchEmployees()" value="${escapeHtml(searchTerm)}"></div>
+            <div><select id="itemsPerPageSelect" onchange="changeItemsPerPage()">
+                <option value="25" ${itemsPerPage === 25 ? 'selected' : ''}>25</option>
+                <option value="50" ${itemsPerPage === 50 ? 'selected' : ''}>50</option>
+                <option value="100" ${itemsPerPage === 100 ? 'selected' : ''}>100</option>
+            </select><span class="page-info">${startIndex}-${endIndex} of ${totalEmployees}</span></div>
+        </div>`;
+        
+        if(employees.length === 0) {
+            html += `<p>No employees found.</p>`;
+        } else {
+            html += `<div class="data-table-wrapper">
+                <table>
+                    <thead><tr><th>Employee ID</th><th>Full Name</th><th>Date of Joining</th><th>Department</th></tr></thead>
+                    <tbody>`;
+            employees.forEach(e => {
+                html += `<tr>
+                    <td>${escapeHtml(e.id)}</td>
+                    <td>${escapeHtml(e.name)}</td>
+                    <td>${e.joiningDate || '-'}</td>
+                    <td>${escapeHtml(e.department)}</td>
+                </tr>`;
+            });
+            html += `</tbody>
+                </table>
+            </div>`;
+            html += renderPagination(totalPages);
+        }
+        html += `</div>`;
+        
+        document.getElementById("dashboardContent").innerHTML = html;
+        renderHistoricalReports();
+    }
+
+    window.openRichReplyModal = function(id, type) { 
+        let sub = submissions.find(s => s.id === id); 
+        if(sub){ 
+            pendingReply = {nominationId: id, replyType: type}; 
+            document.getElementById('replyContextInfo').innerHTML = `<strong>Employee:</strong> ${sub.employeeName}<br><strong>Reason:</strong> ${sub.paragraph.substring(0,150)}`; 
+            document.getElementById('replyMessageText').value = ''; 
+            document.getElementById('enhancedReplyModal').style.display = 'flex'; 
+        } 
+    };
+    
+    window.submitEnhancedReply = function() { 
+        let reply = document.getElementById('replyMessageText').value.trim(); 
+        if(!reply) return alert("Please write a reply"); 
+        let sub = submissions.find(s => s.id === pendingReply.nominationId); 
+        if(pendingReply.replyType === 'hr') { 
+            sub.hrReply = reply; 
+            addNotification(sub.hodUsername, 'HR Reply', reply); 
+        } else { 
+            sub.managementReply = reply; 
+            addNotification(sub.hodUsername, 'Management Reply', reply); 
+        } 
+        saveSubmissions(); 
+        closeReplyModal(); 
+        if(currentUser.role === 'hr') renderHRView(); 
+        else renderManagementView(); 
+        alert("Reply sent successfully!"); 
+    };
+    
+    window.closeReplyModal = function() { document.getElementById('enhancedReplyModal').style.display = 'none'; pendingReply = {}; };
+    
+    window.acceptNomination = function(id, role) { 
+        let sub = submissions.find(s => s.id === id); 
+        if(sub){ 
+            sub.status = 'approved'; 
+            saveSubmissions(); 
+            addNotification(sub.hodUsername, 'Approved', `${sub.employeeName} approved`); 
+            if(role === 'hr') renderHRView(); 
+            else renderManagementView(); 
+            alert("Nomination approved!"); 
+        } 
+    };
+    
+    window.rejectNomination = function(id, role) { 
+        let sub = submissions.find(s => s.id === id); 
+        if(sub){ 
+            sub.status = 'rejected'; 
+            saveSubmissions(); 
+            addNotification(sub.hodUsername, 'Rejected', `${sub.employeeName} rejected`); 
+            if(role === 'hr') renderHRView(); 
+            else renderManagementView(); 
+            alert("Nomination rejected!"); 
+        } 
+    };
+    
+    window.selectWinnerFromSub = function(id) {
+        let sub = submissions.find(s => s.id === id);
+        let now = new Date();
+        let currentMonth = now.getMonth(), currentYear = now.getFullYear();
+        let existingWinners = winners.filter(w => w.month === currentMonth && w.year === currentYear);
+        if(existingWinners.length >= 2) return alert("Already 2 winners this month");
+        if(confirm(`Select ${sub.employeeName} as Employee of the Month for ${monthNames[currentMonth]} ${currentYear}?`)){
+            let newWinner = { 
+                id: Date.now(), 
+                employeeId: sub.employeeId, 
+                employeeName: sub.employeeName, 
+                department: sub.department, 
+                month: currentMonth, 
+                year: currentYear, 
+                selectedBy: currentUser.name || currentUser.role, 
+                selectedDate: new Date().toISOString() 
+            };
+            winners.push(newWinner);
+            allTimeWinners.push({...newWinner});
+            saveWinners(); 
+            saveAllTimeWinners();
+            addNotification(sub.hodUsername, 'Winner Selected!', `${sub.employeeName} is Employee of the Month for ${monthNames[currentMonth]} ${currentYear}!`);
+            renderWinnersDashboard(); 
+            renderHistoricalReports();
+            if(currentUser.role === 'hr') renderHRView(); 
+            else renderManagementView();
+            alert("Winner selected successfully!");
+        }
+    };
+
+    function renderDashboard() {
+        document.getElementById("userRoleDisplay").innerHTML = `👋 ${currentUser.name} <span class="role-badge">${currentUser.role.toUpperCase()}</span>`;
+        if(currentUser.role === 'admin') renderAdminView();
+        else if(currentUser.role === 'hod') renderHODView();
+        else if(currentUser.role === 'hr') renderHRView();
+        else if(currentUser.role === 'management') renderManagementView();
+        renderNotifications();
+    }
+
+    function login() {
+        let u = document.getElementById("username").value.trim();
+        let p = document.getElementById("password").value.trim();
+        if(userAccounts[u] && userAccounts[u].password === p){
+            currentUser = { username: u, ...userAccounts[u] };
+            document.getElementById("loginBox").style.display = "none";
+            document.getElementById("dashboard").style.display = "block";
+            autoArchiveWinners();
+            renderWinnersDashboard();
+            renderDashboard();
+        } else {
+            document.getElementById("loginError").innerText = "Invalid username or password";
+        }
+    }
+    
+    function logout() { 
+        currentUser = null; 
+        document.getElementById("dashboard").style.display = "none"; 
+        document.getElementById("loginBox").style.display = "block"; 
+        document.getElementById("username").value = "";
+        document.getElementById("password").value = "";
+        document.getElementById("loginError").innerText = "";
+    }
+    
+    function escapeHtml(str) { 
+        if(!str) return '';
+        return String(str).replace(/[&<>]/g, function(m){
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        }); 
+    }
+    
+    window.openEmployeeModal = function() { 
+        document.getElementById('addEmployeeModal').style.display = 'flex'; 
+        document.getElementById('newEmpId').value = '';
+        document.getElementById('newEmpName').value = '';
+        document.getElementById('newEmpDept').value = '';
+        document.getElementById('newEmpDoj').value = '';
+    };
+
+    loadData();
+    window.login = login; 
+    window.logout = logout;
+    window.addEventListener('click', function(e) { 
+        if(e.target.classList.contains('modal')) e.target.style.display = 'none'; 
+    });
+</script>
+</body>
+</html>
